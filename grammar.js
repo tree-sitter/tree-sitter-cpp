@@ -949,9 +949,18 @@ module.exports = grammar(C, {
 
     if_statement: $ => prec.right(seq(
       'if',
-      optional('constexpr'),
-      field('condition', $.condition_clause),
-      field('consequence', $.statement),
+      choice(
+        seq(
+          optional('constexpr'),
+          field('condition', $.condition_clause),
+          field('consequence', $.statement),
+        ),
+        seq(
+          optional('!'),
+          'consteval',
+          field('consequence', $.compound_statement),
+        ),
+      ),
       optional(field('alternative', $.else_clause)),
     )),
 
