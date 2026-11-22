@@ -1968,12 +1968,12 @@ operator T*();
       (abstract_function_declarator
         (parameter_list)
         (type_qualifier))))
-  (declaration
+  (function_definition
     (operator_cast
       (type_identifier)
       (abstract_function_declarator
         (parameter_list)))
-    (number_literal))
+    (pure_virtual_clause))
   (declaration
     (qualified_identifier
       (namespace_identifier)
@@ -2060,12 +2060,12 @@ class A {
           (abstract_function_declarator
             (parameter_list)
             (type_qualifier))))
-      (declaration
+      (function_definition
         (operator_cast
           (type_identifier)
           (abstract_function_declarator
             (parameter_list)))
-        (number_literal))
+        (pure_virtual_clause))
       (declaration
         (qualified_identifier
           (namespace_identifier)
