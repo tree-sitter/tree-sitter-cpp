@@ -609,7 +609,12 @@ module.exports = grammar(C, {
         $.operator_cast,
         alias($.qualified_operator_cast_identifier, $.qualified_identifier),
       )),
-      field('body', choice($.compound_statement, $.try_statement)),
+      choice(
+        field('body', choice($.compound_statement, $.try_statement)),
+        $.default_method_clause,
+        $.delete_method_clause,
+        $.pure_virtual_clause,
+      ),
     ),
 
     operator_cast_declaration: $ => prec(1, seq(
@@ -618,7 +623,6 @@ module.exports = grammar(C, {
         $.operator_cast,
         alias($.qualified_operator_cast_identifier, $.qualified_identifier),
       )),
-      optional(seq('=', field('default_value', $.expression))),
       ';',
     )),
 
