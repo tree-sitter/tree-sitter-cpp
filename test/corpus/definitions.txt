@@ -317,3 +317,68 @@ T::operator int() try { throw 1; } catch (...) { return 2; }
         (compound_statement
           (return_statement
             (number_literal)))))))
+
+================================================================================
+Default, delete, and pure virtual conversion operators
+================================================================================
+
+class A {
+  operator bool() const = delete;
+  explicit operator int() = default;
+  virtual operator char() const = 0;
+  A::operator B() = delete;
+};
+
+operator bool() const = delete;
+A::operator int() = default;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (operator_cast
+          (primitive_type)
+          (abstract_function_declarator
+            (parameter_list)
+            (type_qualifier)))
+        (delete_method_clause))
+      (function_definition
+        (explicit_function_specifier)
+        (operator_cast
+          (primitive_type)
+          (abstract_function_declarator
+            (parameter_list)))
+        (default_method_clause))
+      (function_definition
+        (operator_cast
+          (primitive_type)
+          (abstract_function_declarator
+            (parameter_list)
+            (type_qualifier)))
+        (pure_virtual_clause))
+      (function_definition
+        (qualified_identifier
+          (namespace_identifier)
+          (operator_cast
+            (type_identifier)
+            (abstract_function_declarator
+              (parameter_list))))
+        (delete_method_clause))))
+  (function_definition
+    (operator_cast
+      (primitive_type)
+      (abstract_function_declarator
+        (parameter_list)
+        (type_qualifier)))
+    (delete_method_clause))
+  (function_definition
+    (qualified_identifier
+      (namespace_identifier)
+      (operator_cast
+        (primitive_type)
+        (abstract_function_declarator
+          (parameter_list))))
+    (default_method_clause)))
