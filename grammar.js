@@ -214,6 +214,11 @@ module.exports = grammar(C, {
       'consteval',
     ),
 
+    ms_call_modifier: (_, original) => choice(
+      original,
+      'WINAPI',
+    ),
+
     type_descriptor: (_, original) => prec.right(original),
 
     attribute: ($, original) => seq(
@@ -496,9 +501,9 @@ module.exports = grammar(C, {
 
     optional_parameter_declaration: $ => seq(
       $._declaration_specifiers,
-      field('declarator', optional(choice($._declarator, $.abstract_reference_declarator))),
+      field('declarator', optional(choice($._declarator, $._abstract_declarator))),
       '=',
-      field('default_value', $.expression),
+      field('default_value', choice($.expression, $.initializer_list)),
     ),
 
     variadic_parameter_declaration: $ => seq(
@@ -540,6 +545,19 @@ module.exports = grammar(C, {
     //   A b {};
     compound_statement: (_, original) => prec(-1, original),
 
+    // A braced-init-list element may itself be a pack expansion, e.g. `{elem}...`.
+    initializer_list: $ => seq(
+      '{',
+      commaSep(choice(
+        $.initializer_pair,
+        $.expression,
+        $.initializer_list,
+        seq($.initializer_list, '...'),
+      )),
+      optional(','),
+      '}',
+    ),
+
     field_initializer_list: $ => seq(
       ':',
       commaSep1($.field_initializer),
@@ -578,7 +596,7 @@ module.exports = grammar(C, {
       commaSep(seq(
         field('declarator', $._field_declarator),
         optional(choice(
-          $.bitfield_clause,
+          seq($.bitfield_clause, optional(seq('=', field('default_value', choice($.expression, $.initializer_list))))),
           field('default_value', $.initializer_list),
           seq('=', field('default_value', choice($.expression, $.initializer_list))),
         )),
@@ -851,12 +869,12 @@ module.exports = grammar(C, {
     using_declaration: $ => seq(
       repeat($.attribute_declaration),
       'using',
-      optional(choice('namespace', 'enum')),
-      choice(
+      optional(choice('namespace', 'enum', 'typename')),
+      commaSep1(choice(
         $.identifier,
         $.qualified_identifier,
         $.splice_type_specifier,
-      ),
+      )),
       ';',
     ),
 
