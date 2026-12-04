@@ -76,6 +76,7 @@ module.exports = grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
+    [$.compound_literal_expression, $.type_requirement],
     [$.template_function, $.template_type],
     [$.template_function, $.template_type, $.expression],
     [$.template_function, $.template_type, $.qualified_identifier],
@@ -1352,6 +1353,7 @@ module.exports = grammar(C, {
     binary_expression: ($, original) => {
       const table = [
         ['<=>', PREC.THREE_WAY],
+        ['->*', PREC.MULTIPLY],
         ['or', PREC.LOGICAL_OR],
         ['and', PREC.LOGICAL_AND],
         ['bitor', PREC.INCLUSIVE_OR],
@@ -1387,6 +1389,8 @@ module.exports = grammar(C, {
         field('type', choice(
           $._class_name,
           $.primitive_type,
+          $.decltype,
+          seq('typename', $._class_name),
           seq(optional('typename'), $.splice_type_specifier))),
         field('value', $.initializer_list),
       ),
@@ -1424,7 +1428,8 @@ module.exports = grammar(C, {
         alias($.dependent_identifier, $.dependent_name),
         $.qualified_identifier,
         $.template_function,
-        prec.dynamic(1, seq(optional('template'), $.identifier)),
+        prec.dynamic(1, seq('template', $.identifier)),
+        prec.dynamic(-1, $.identifier),
         $.operator_name,
         $.destructor_name,
         $.pointer_type_declarator,
@@ -1467,11 +1472,21 @@ module.exports = grammar(C, {
       field('right', choice($.expression, $.initializer_list)),
     ),
 
+    // A comma expression whose left operand is a parenthesized assignment,
+    // e.g. `(x = f(), true)`.  Parsed inside the surrounding parentheses so the
+    // assignment is not mistaken for part of the enclosing expression.
+    _assignment_comma_expression: $ => seq(
+      field('left', alias($._assignment_expression_lhs, $.assignment_expression)),
+      ',',
+      field('right', choice($.expression, $.comma_expression)),
+    ),
+
     // This prevents an ambiguity between fold expressions
     // and assignment expressions within parentheses.
     parenthesized_expression: ($, original) => choice(
       original,
       seq('(', alias($._assignment_expression_lhs, $.assignment_expression), ')'),
+      seq('(', alias($._assignment_comma_expression, $.comma_expression), ')'),
     ),
 
     reflect_expression: $ => prec.right(seq(
