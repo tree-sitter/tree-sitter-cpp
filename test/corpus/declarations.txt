@@ -2399,3 +2399,120 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Optional parameters with abstract declarators and braced defaults
+================================================================================
+
+void f(int* = {}, Bar = {1, 2});
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (optional_parameter_declaration
+          (primitive_type)
+          (abstract_pointer_declarator)
+          (initializer_list))
+        (optional_parameter_declaration
+          (type_identifier)
+          (initializer_list
+            (number_literal)
+            (number_literal)))))))
+
+================================================================================
+Initializer list pack expansion
+================================================================================
+
+template <typename... Ts>
+void f(Ts... args) {
+  int a[] = {{args}...};
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (variadic_parameter_declaration
+            (type_identifier)
+            (variadic_declarator
+              (identifier)))))
+      (compound_statement
+        (declaration
+          (primitive_type)
+          (init_declarator
+            (array_declarator
+              (identifier))
+            (initializer_list
+              (initializer_list
+                (identifier)))))))))
+
+================================================================================
+Bitfield default member initializers
+================================================================================
+
+struct S {
+  int x : 4 = 1;
+  int y : 4 = {2};
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier)
+        (bitfield_clause
+          (number_literal))
+        (number_literal))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)
+        (bitfield_clause
+          (number_literal))
+        (initializer_list
+          (number_literal))))))
+
+================================================================================
+Using declarations with typename and comma-separated declarators
+================================================================================
+
+struct Derived : Base {
+  using typename Base::value_type;
+  using Base::a, Base::b;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (base_class_clause
+      (type_identifier))
+    (field_declaration_list
+      (using_declaration
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier)))
+      (using_declaration
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))))))

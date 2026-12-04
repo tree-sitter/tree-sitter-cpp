@@ -13,6 +13,7 @@ class __declspec(uuid) u2 {
 };
 
 int __cdecl f2();
+int WINAPI f3();
 ---
 
 (translation_unit
@@ -31,6 +32,12 @@ int __cdecl f2();
       (identifier))
     name: (type_identifier)
     body: (field_declaration_list))
+  (declaration
+    type: (primitive_type)
+    declarator: (ms_call_modifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list)))
   (declaration
     type: (primitive_type)
     declarator: (ms_call_modifier)
