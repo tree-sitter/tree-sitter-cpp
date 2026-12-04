@@ -1723,3 +1723,42 @@ template <typename... Args> void negateValues(Args... args) {
                     (identifier)))
                 (string_literal
                   (string_content))))))))))
+
+================================================================================
+Throw expressions
+================================================================================
+
+int f(bool cond, int value) {
+  int x = cond ? value : throw 1;
+  return cond ? throw : x;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (identifier)
+          (conditional_expression
+            (identifier)
+            (identifier)
+            (throw_expression
+              (number_literal)))))
+      (return_statement
+        (conditional_expression
+          (identifier)
+          (throw_expression)
+          (identifier))))))
