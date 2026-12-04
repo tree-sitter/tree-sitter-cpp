@@ -295,6 +295,21 @@ module.exports = grammar(C, {
       ';',
     ),
 
+    // A function declarator ending in `= default`, `= delete` or pure-virtual `= 0`,
+    // e.g. `template <class U> auto f(U&&) -> T = delete;`.
+    deleted_or_defaulted_function_declaration: $ => seq(
+      $._declaration_specifiers,
+      field('declarator', seq(
+        optional($.ms_call_modifier),
+        $._declarator,
+      )),
+      choice(
+        $.default_method_clause,
+        $.delete_method_clause,
+        $.pure_virtual_clause,
+      ),
+    ),
+
     virtual_specifier: _ => choice(
       'final', // the only legal value here for classes
       'override', // legal for functions in addition to final, plus permutations.
@@ -424,15 +439,27 @@ module.exports = grammar(C, {
         alias($.constructor_or_destructor_definition, $.function_definition),
         alias($.operator_cast_declaration, $.declaration),
         alias($.operator_cast_definition, $.function_definition),
+        alias($.deleted_or_defaulted_function_declaration, $.function_definition),
       ),
     ),
 
-    template_instantiation: $ => prec(1, seq(
-      optional('extern'),
-      'template',
-      optional($._declaration_specifiers),
-      field('declarator', $._declarator),
-      ';',
+    template_instantiation: $ => prec(1, choice(
+      seq(
+        optional('extern'),
+        'template',
+        optional($._declaration_specifiers),
+        field('declarator', $._declarator),
+        ';',
+      ),
+      // Explicit instantiation of a class/struct/union with no declarator,
+      // e.g. `template struct toolbox<first, second>;`.
+      seq(
+        optional('extern'),
+        'template',
+        choice('class', 'struct', 'union'),
+        field('type', $._class_name),
+        ';',
+      ),
     )),
 
     template_parameter_list: $ => seq(
