@@ -2399,3 +2399,71 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Deleted and defaulted function template declarations
+================================================================================
+
+template <class U>
+auto f(U&&) -> int = delete;
+
+template <class U>
+void g(U) = default;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (placeholder_type_specifier
+        (auto))
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (abstract_reference_declarator)))
+        (trailing_return_type
+          (type_descriptor
+            (primitive_type))))
+      (delete_method_clause)))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier))))
+      (default_method_clause))))
+
+================================================================================
+Explicit class/struct/union template instantiations
+================================================================================
+
+template struct toolbox<first, second>;
+extern template class Foo<int>;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_instantiation
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (type_identifier))
+        (type_descriptor
+          (type_identifier)))))
+  (template_instantiation
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (primitive_type))))))
