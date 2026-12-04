@@ -76,6 +76,8 @@ module.exports = grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
+    [$.throw_statement, $.throw_expression],
+    [$.throw_expression],
     [$.template_function, $.template_type],
     [$.template_function, $.template_type, $.expression],
     [$.template_function, $.template_type, $.qualified_identifier],
@@ -212,6 +214,11 @@ module.exports = grammar(C, {
       'mutable',
       'constinit',
       'consteval',
+    ),
+
+    expression: ($, original) => choice(
+      original,
+      $.throw_expression,
     ),
 
     type_descriptor: (_, original) => prec.right(original),
@@ -1012,6 +1019,10 @@ module.exports = grammar(C, {
       optional($.expression),
       ';',
     ),
+
+    // A throw-expression is a primary expression in C++, so it may appear as
+    // the alternative of a conditional, e.g. `cond ? value : throw ...`.
+    throw_expression: $ => seq('throw', optional($.expression)),
 
     try_statement: $ => seq(
       'try',
