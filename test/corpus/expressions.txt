@@ -1723,3 +1723,106 @@ template <typename... Args> void negateValues(Args... args) {
                     (identifier)))
                 (string_literal
                   (string_content))))))))))
+
+================================================================================
+Pointer-to-member arrow-star operator
+================================================================================
+
+void f() {
+  auto v = obj->*pm;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier)))))))
+
+================================================================================
+Compound literal with decltype and typename
+================================================================================
+
+template <typename T>
+void f(T a) {
+  auto x = decltype(a){1};
+  auto y = typename T::type{2};
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (identifier))))
+      (compound_statement
+        (declaration
+          (placeholder_type_specifier
+            (auto))
+          (init_declarator
+            (identifier)
+            (compound_literal_expression
+              (decltype
+                (identifier))
+              (initializer_list
+                (number_literal)))))
+        (declaration
+          (placeholder_type_specifier
+            (auto))
+          (init_declarator
+            (identifier)
+            (compound_literal_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (type_identifier))
+              (initializer_list
+                (number_literal)))))))))
+
+================================================================================
+Parenthesized assignment comma expression
+================================================================================
+
+void f() {
+  if ((x = g(), true)) {}
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (if_statement
+        (condition_clause
+          (parenthesized_expression
+            (comma_expression
+              (assignment_expression
+                (identifier)
+                (call_expression
+                  (identifier)
+                  (argument_list)))
+              (true))))
+        (compound_statement)))))
