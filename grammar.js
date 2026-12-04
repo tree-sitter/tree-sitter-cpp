@@ -153,7 +153,6 @@ module.exports = grammar(C, {
       $.template_declaration,
       $.template_instantiation,
       $.export_declaration,
-      $.import_declaration,
       alias($.preproc_if_in_block, $.preproc_if),
       alias($.preproc_ifdef_in_block, $.preproc_ifdef),
       alias($.constructor_or_destructor_definition, $.function_definition),
@@ -388,7 +387,7 @@ module.exports = grammar(C, {
 
     export_declaration: $ => prec(1, seq(
       'export',
-      choice($._block_item, $.declaration_list),
+      choice($._block_item, $.import_declaration, $.declaration_list),
     )),
 
     import_declaration: $ => seq(
