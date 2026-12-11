@@ -15295,17 +15295,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "["
-                },
-                {
-                  "type": "STRING",
-                  "value": "]"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_delete_array_brackets"
             },
             {
               "type": "BLANK"
@@ -15317,6 +15308,23 @@
           "name": "expression"
         }
       ]
+    },
+    "_delete_array_brackets": {
+      "type": "PREC",
+      "value": 19,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "STRING",
+            "value": "]"
+          }
+        ]
+      }
     },
     "type_requirement": {
       "type": "SEQ",

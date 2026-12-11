@@ -1112,9 +1112,12 @@ module.exports = grammar(C, {
     delete_expression: $ => seq(
       optional('::'),
       'delete',
-      optional(seq('[', ']')),
+      optional($._delete_array_brackets),
       $.expression,
     ),
+
+    // Prefer array-delete brackets over an empty lambda capture after 'delete'.
+    _delete_array_brackets: _ => prec(PREC.LAMBDA + 1, seq('[', ']')),
 
     field_expression: $ => seq(
       prec(PREC.FIELD, seq(
