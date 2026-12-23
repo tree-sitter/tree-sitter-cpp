@@ -132,14 +132,14 @@ using foobar [[deprecated]] [[maybe_unused]] = int;
         (namespace_identifier)
         (type_identifier))))
   (using_declaration
-    (identifier))
+    (namespace_identifier))
   (using_declaration
     (identifier))
   (using_declaration
     (attribute_declaration
       (attribute
         (identifier)))
-    (identifier))
+    (namespace_identifier))
   (template_declaration
     (template_parameter_list
       (type_parameter_declaration
@@ -172,6 +172,134 @@ using foobar [[deprecated]] [[maybe_unused]] = int;
         (identifier)))
     (type_descriptor
       (primitive_type))))
+
+================================================================================
+Using declaration id-expressions
+================================================================================
+
+using ns::x, ns::y...;
+using typename T::type;
+using T::type1, typename T::type2;
+using T::template X<int>::type;
+using [:^^T:]<int>::member;
+using ns::operator+;
+using ns::operator""_km;
+using ns::~ns;
+using ns::template f<int>;
+using enum EE<E>;
+using enum ns::E;
+using enum [:^^E:];
+using namespace ::a::b;
+using namespace [:^^:::];
+struct Base { operator int(); };
+struct Derived : Base { using Base::operator int; };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier))
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier)))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier)))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier))
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier)))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (qualified_identifier
+        (dependent_name
+          (template_type
+            (type_identifier)
+            (template_argument_list
+              (type_descriptor
+                (primitive_type)))))
+        (identifier))))
+  (using_declaration
+    (qualified_identifier
+      (splice_type_specifier
+        (splice_specifier
+          (reflect_expression
+            (identifier)))
+        (template_argument_list
+          (type_descriptor
+            (primitive_type))))
+      (identifier)))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (operator_name)))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (operator_name
+        (identifier))))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (destructor_name
+        (identifier))))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (dependent_name
+        (template_function
+          (identifier)
+          (template_argument_list
+            (type_descriptor
+              (primitive_type)))))))
+  (using_declaration
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (type_identifier)))))
+  (using_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (identifier)))
+  (using_declaration
+    (splice_type_specifier
+      (splice_specifier
+        (reflect_expression
+          (identifier)))))
+  (using_declaration
+    (nested_namespace_specifier
+      (nested_namespace_specifier
+        (namespace_identifier)
+        (namespace_identifier))))
+  (using_declaration
+    (splice_specifier
+      (reflect_expression)))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (declaration
+        (operator_cast
+          (primitive_type)
+          (abstract_function_declarator
+            (parameter_list))))))
+  (struct_specifier
+    (type_identifier)
+    (base_class_clause
+      (type_identifier))
+    (field_declaration_list
+      (using_declaration
+        (qualified_identifier
+          (namespace_identifier)
+          (operator_cast
+            (primitive_type)))))))
 
 ================================================================================
 Reference declarations
