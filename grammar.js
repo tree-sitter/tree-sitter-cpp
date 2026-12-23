@@ -533,7 +533,7 @@ module.exports = grammar(C, {
     operator_cast: $ => prec.right(1, seq(
       'operator',
       $._declaration_specifiers,
-      field('declarator', $._abstract_declarator),
+      optional(field('declarator', $._abstract_declarator)),
     )),
 
     // Avoid ambiguity between compound statement and initializer list in a construct like:
@@ -814,11 +814,7 @@ module.exports = grammar(C, {
       optional('inline'),
       'namespace',
       optional($.attribute_declaration),
-      field('name', optional(
-        choice(
-          $._namespace_identifier,
-          $.nested_namespace_specifier,
-        ))),
+      field('name', optional($._namespace_name)),
       field('body', $.declaration_list),
     ),
 
@@ -826,11 +822,7 @@ module.exports = grammar(C, {
       'namespace',
       field('name', $._namespace_identifier),
       '=',
-      choice(
-        $._namespace_identifier,
-        $.nested_namespace_specifier,
-        $.splice_specifier,
-      ),
+      $._namespace_name,
       ';',
     ),
 
@@ -848,16 +840,43 @@ module.exports = grammar(C, {
       ),
     )),
 
+    _namespace_name: $ => choice(
+      $._namespace_identifier,
+      $.nested_namespace_specifier,
+      $.splice_specifier,
+    ),
+
     using_declaration: $ => seq(
       repeat($.attribute_declaration),
       'using',
-      optional(choice('namespace', 'enum')),
       choice(
-        $.identifier,
-        $.qualified_identifier,
-        $.splice_type_specifier,
+        $._using_directive,
+        $._using_enum_declarator,
+        $._using_declarator_list,
       ),
       ';',
+    ),
+
+    _using_directive: $ => seq('namespace', $._namespace_name),
+
+    _using_enum_declarator: $ => seq('enum', choice(
+      $._using_id_expression,
+      $.template_type,
+      $.splice_type_specifier,
+    )),
+
+    _using_declarator_list: $ => commaSep1($._using_declarator_item),
+
+    _using_declarator_item: $ => seq(
+      optional('typename'),
+      $._using_id_expression,
+      optional('...'),
+    ),
+
+    _using_id_expression: $ => choice(
+      $.identifier,
+      $.qualified_identifier,
+      alias($.qualified_operator_cast_identifier, $.qualified_identifier),
     ),
 
     alias_declaration: $ => seq(

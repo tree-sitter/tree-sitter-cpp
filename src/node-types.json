@@ -4577,6 +4577,10 @@
           {
             "type": "nested_namespace_specifier",
             "named": true
+          },
+          {
+            "type": "splice_specifier",
+            "named": true
           }
         ]
       }
@@ -4739,7 +4743,7 @@
     "fields": {
       "declarator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "_abstract_declarator",
@@ -7794,7 +7798,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "attribute_declaration",
@@ -7805,11 +7809,27 @@
           "named": true
         },
         {
+          "type": "namespace_identifier",
+          "named": true
+        },
+        {
+          "type": "nested_namespace_specifier",
+          "named": true
+        },
+        {
           "type": "qualified_identifier",
           "named": true
         },
         {
+          "type": "splice_specifier",
+          "named": true
+        },
+        {
           "type": "splice_type_specifier",
+          "named": true
+        },
+        {
+          "type": "template_type",
           "named": true
         }
       ]

@@ -332,9 +332,8 @@ concept C = requires {
         (reflect_expression
           (identifier)))))
   (using_declaration
-    (splice_type_specifier
-      (splice_specifier
-        (reflect_expression))))
+    (splice_specifier
+      (reflect_expression)))
   (namespace_alias_definition
     (namespace_identifier)
     (splice_specifier
