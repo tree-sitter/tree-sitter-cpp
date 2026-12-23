@@ -2151,16 +2151,6 @@
           }
         ]
       },
-      "default_value": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
       "type": {
         "multiple": false,
         "required": false,
