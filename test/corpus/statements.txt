@@ -247,6 +247,41 @@ void f() {
         consequence: (compound_statement)))))
 
 ================================================================================
+If consteval
+================================================================================
+
+constexpr void f() {
+  if consteval { return 1; } else { return 2; }
+  if !consteval { return 1; }
+  return 2;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (type_qualifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (if_statement
+        (compound_statement
+          (return_statement
+            (number_literal)))
+        (else_clause
+          (compound_statement
+            (return_statement
+              (number_literal)))))
+      (if_statement
+        (compound_statement
+          (return_statement
+            (number_literal))))
+      (return_statement
+        (number_literal)))))
+
+================================================================================
 Try/catch statements
 ================================================================================
 
