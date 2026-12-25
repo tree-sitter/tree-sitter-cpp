@@ -17,6 +17,7 @@ const PREC = Object.assign(C.PREC, {
   NEW: C.PREC.CALL + 1,
   STRUCTURED_BINDING: -1,
   THREE_WAY: C.PREC.RELATIONAL + 1,
+  POINTER_TO_MEMBER: C.PREC.MULTIPLY + 1,
 });
 
 const FOLD_OPERATORS = [
@@ -76,7 +77,7 @@ module.exports = grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
-    [$.compound_literal_expression, $.type_requirement],
+    [$.compound_literal_expression, $._requirement],
     [$.template_function, $.template_type],
     [$.template_function, $.template_type, $.expression],
     [$.template_function, $.template_type, $.qualified_identifier],
@@ -1385,10 +1386,14 @@ module.exports = grammar(C, {
       )),
     ),
 
+    // `->*` shares its precedence level with casts; left associativity makes
+    // `(T)a->*b` parse as `((T)a)->*b`.
+    cast_expression: (_, original) => prec.left(PREC.CAST, original),
+
     binary_expression: ($, original) => {
       const table = [
         ['<=>', PREC.THREE_WAY],
-        ['->*', PREC.MULTIPLY],
+        ['->*', PREC.POINTER_TO_MEMBER],
         ['or', PREC.LOGICAL_OR],
         ['and', PREC.LOGICAL_AND],
         ['bitor', PREC.INCLUSIVE_OR],
@@ -1425,7 +1430,7 @@ module.exports = grammar(C, {
           $._class_name,
           $.primitive_type,
           $.decltype,
-          seq('typename', $._class_name),
+          $.type_requirement,
           seq(optional('typename'), $.splice_type_specifier))),
         field('value', $.initializer_list),
       ),
@@ -1463,8 +1468,7 @@ module.exports = grammar(C, {
         alias($.dependent_identifier, $.dependent_name),
         $.qualified_identifier,
         $.template_function,
-        prec.dynamic(1, seq('template', $.identifier)),
-        prec.dynamic(-1, $.identifier),
+        prec.dynamic(1, seq(optional('template'), $.identifier)),
         $.operator_name,
         $.destructor_name,
         $.pointer_type_declarator,
