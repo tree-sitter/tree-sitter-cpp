@@ -818,7 +818,11 @@ module.exports = grammar(C, {
       optional('inline'),
       'namespace',
       optional($.attribute_declaration),
-      field('name', optional($._namespace_name)),
+      repeat($.attribute_specifier),
+      optional(seq(
+        field('name', $._namespace_name),
+        repeat($.attribute_specifier),
+      )),
       field('body', $.declaration_list),
     ),
 

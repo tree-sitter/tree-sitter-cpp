@@ -49,6 +49,47 @@ inline namespace A { }
     body: (declaration_list)))
 
 ================================================================================
+GNU attributes on namespace definitions
+================================================================================
+
+namespace __attribute__((visibility("hidden"))) before {}
+namespace after __attribute__((visibility("hidden"))) {}
+namespace __attribute__((visibility("hidden"))) {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (namespace_definition
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))))))
+    name: (namespace_identifier)
+    body: (declaration_list))
+  (namespace_definition
+    name: (namespace_identifier)
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))))))
+    body: (declaration_list))
+  (namespace_definition
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))))))
+    body: (declaration_list)))
+
+================================================================================
 Namespace alias definitions
 ================================================================================
 
