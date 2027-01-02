@@ -658,12 +658,24 @@ module.exports = grammar(C, {
     delete_method_clause: _ => seq('=', 'delete', ';'),
     pure_virtual_clause: _ => seq('=', /0/, ';'),
 
+    // `friend bool operator==(X, X) = default;` is a definition, and without
+    // this `default` and `delete` are read as the initializer of a declaration.
+    _defaulted_or_deleted_friend_definition: $ => prec.dynamic(1, seq(
+      $._declaration_specifiers,
+      field('declarator', $._declarator),
+      choice(
+        $.default_method_clause,
+        $.delete_method_clause,
+      ),
+    )),
+
     friend_declaration: $ => seq(
       optional('constexpr'),
       'friend',
       choice(
         $.declaration,
         $.function_definition,
+        alias($._defaulted_or_deleted_friend_definition, $.function_definition),
         seq(
           optional(choice(
             'class',

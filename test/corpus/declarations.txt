@@ -2268,22 +2268,21 @@ struct A {
               (abstract_reference_declarator))))
         (default_method_clause))
       (friend_declaration
-        (declaration
+        (function_definition
           (placeholder_type_specifier
             (auto))
-          (init_declarator
-            (function_declarator
-              (operator_name)
-              (parameter_list
-                (parameter_declaration
-                  (type_identifier)
-                  (type_qualifier)
-                  (abstract_reference_declarator))
-                (parameter_declaration
-                  (type_identifier)
-                  (type_qualifier)
-                  (abstract_reference_declarator))))
-            (identifier)))))))
+          (function_declarator
+            (operator_name)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)
+                (type_qualifier)
+                (abstract_reference_declarator))
+              (parameter_declaration
+                (type_identifier)
+                (type_qualifier)
+                (abstract_reference_declarator))))
+          (default_method_clause))))))
 
 ================================================================================
 Pointers in qualified identifiers and field expressions
@@ -2527,3 +2526,39 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Defaulted and deleted friend functions
+================================================================================
+
+struct X {
+  friend bool operator==(X, X) = default;
+  friend void f(X) = delete;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (friend_declaration
+        (function_definition
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (operator_name)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier))
+              (parameter_declaration
+                type: (type_identifier))))
+          (default_method_clause)))
+      (friend_declaration
+        (function_definition
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier))))
+          (delete_method_clause))))))
